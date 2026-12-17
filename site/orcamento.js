@@ -189,15 +189,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return details.join(" · ");
   }
 
-  function animatedVisual(item, compact = false) {
+  function animatedVisual(item, compact = false, showMeasurements = false) {
     const configured = item.categoria === "porta" ? configuredDoorVisual(item) : configuredArchitecturalVisual(item);
+    const description = visualDescription(item);
+    const caption = showMeasurements
+      ? [description, `${item.largura_cm} × ${item.altura_cm} cm`, `${item.quantidade} un.`].filter(Boolean).join(" · ")
+      : description;
     return `<figure class="quote-visual${compact ? " compact" : ""}">
       <div class="quote-visual-stage configured-stage">
         <img class="realistic-backdrop" src="${realisticImages[item.categoria]}" alt="" loading="lazy" decoding="async">
         <div class="configured-model-layer">${configured}</div>
         <button type="button" class="visual-open" aria-label="Ampliar ${escapeHtml(categoryNames[item.categoria])} · ${escapeHtml(item.modelo)}" aria-haspopup="dialog">⤢ Ampliar</button>
       </div>
-      <figcaption><strong>${escapeHtml(categoryNames[item.categoria])} · Visualização animada</strong><span>${escapeHtml(visualDescription(item))}</span><small>Representação 3D ilustrativa conforme as opções selecionadas</small></figcaption>
+      <figcaption><strong>${escapeHtml(categoryNames[item.categoria])} · Visualização animada</strong><span>${escapeHtml(caption)}</span><small>Representação 3D ilustrativa conforme as opções selecionadas</small></figcaption>
     </figure>`;
   }
 
@@ -527,6 +531,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
   document.querySelectorAll("[data-back]").forEach((button) => button.addEventListener("click", () => showStep(Math.max(1, step - 1))));
 
+  const successVisuals = document.getElementById("success-visuals");
+  document.getElementById("success-motion").addEventListener("click", (event) => {
+    const paused = successVisuals.classList.toggle("rotation-paused");
+    event.currentTarget.textContent = paused ? "Retomar rotação" : "Pausar rotação";
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const errorElement = document.getElementById("submit-error");
@@ -582,10 +592,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }).join("\n");
       const message = `Olá! Acabei de registrar o orçamento ${code} pelo site.\n\n${summary}\n\nNome: ${data.nome}\nCidade: ${data.cidade}\nInstalação: ${data.instalacao ? "Sim" : "Não"}`;
       document.getElementById("whatsapp-link").href = `https://wa.me/5521964070134?text=${encodeURIComponent(message)}`;
-      document.getElementById("success-visuals").innerHTML = items.map((item) => animatedVisual(item)).join("");
+      successVisuals.innerHTML = data.itens.map((item) => animatedVisual(item, false, true)).join("");
       form.hidden = true;
       document.querySelector(".progress-wrap").hidden = true;
       document.getElementById("quote-success").hidden = false;
+      document.getElementById("success-heading").focus({ preventScroll: true });
       document.querySelector(".quote-shell").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
       if (error.status === 402) {

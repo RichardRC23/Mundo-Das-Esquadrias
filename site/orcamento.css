@@ -361,8 +361,16 @@ main { padding: 0 20px 72px; }
 .success-price-breakdown article p { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0; color: #315b75; font-size: .85rem; }
 .success-price-breakdown article p strong { white-space: nowrap; color: #287452; }
 .success-price-breakdown small { display: block; margin-top: 9px; color: var(--muted); line-height: 1.5; }
-.success-visuals { max-width: 920px; margin: 26px auto 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
-.success-visuals .quote-visual-stage { width: min(310px, 100%); }
+.success-preview { margin: 28px auto; padding: clamp(14px, 3vw, 30px); border: 1px solid #d2e5f0; border-radius: 18px; background: #f4f9fc; }
+.success-preview h3 { margin: 0 0 8px; color: var(--navy-deep); font-size: clamp(1.3rem, 2.5vw, 1.8rem); }
+.success-preview > p { max-width: 560px; margin: 0 auto 14px; color: var(--muted); }
+.success-visuals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr)); gap: 22px; margin-top: 18px; }
+.success-visuals .quote-visual-stage { width: min(420px, 100%); }
+.rotation-paused :is(.configured-door-wrap, .configured-product-wrap) { animation-play-state: paused; }
+html[data-a11y-motion] #success-motion { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #success-motion { display: none; }
+}
 .success-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .button.whatsapp { color: white; background: #1f9d5c; }
 

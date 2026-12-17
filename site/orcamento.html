@@ -6,7 +6,7 @@
   <meta name="description" content="Solicite seu orçamento personalizado de esquadrias de alumínio, vidros, box e fachadas.">
     <title>Solicitar orçamento | Mundo das Esquadrias</title>
     <meta name="application-name" content="Mundo das Esquadrias"><meta name="theme-color" content="#0d3045"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="orcamento.css?v=20261110-avisos-cliente">
+  <link rel="stylesheet" href="orcamento.css?v=20261217-previa-final">
   <link rel="stylesheet" href="acessibilidade.css">
   <script src="acessibilidade.js" defer></script>
   <link rel="stylesheet" href="atendimento.css">
@@ -351,11 +351,16 @@
       <div class="success-card" id="quote-success" hidden>
         <span class="success-icon">✓</span>
         <span class="step-kicker">Solicitação recebida</span>
-        <h2>Orçamento enviado com sucesso!</h2>
+        <h2 id="success-heading" tabindex="-1">Orçamento enviado com sucesso!</h2>
         <p>Seu protocolo é <strong id="success-code"></strong>. Guarde esse número para acompanhar o atendimento.</p>
         <p class="success-estimate" id="success-estimate" hidden></p>
         <div class="success-price-breakdown" id="success-price-breakdown" hidden></div>
-        <div class="success-visuals" id="success-visuals" aria-label="Visualização dos itens do orçamento"></div>
+        <section class="success-preview" aria-labelledby="success-preview-heading">
+          <h3 id="success-preview-heading">Prévia 3D do seu orçamento</h3>
+          <p>Veja os itens com as opções que você escolheu. Use “Ampliar” para girar o modelo e aproximar os detalhes. A prévia é ilustrativa.</p>
+          <button type="button" class="button ghost" id="success-motion" aria-controls="success-visuals">Pausar rotação</button>
+          <div class="success-visuals" id="success-visuals"></div>
+        </section>
         <div class="success-actions">
           <a class="button whatsapp" id="whatsapp-link" href="#" target="_blank" rel="noopener">Continuar pelo WhatsApp</a>
           <a class="button ghost" id="success-pdf-link" href="#" target="_blank" rel="noopener">Baixar orçamento em PDF</a>
@@ -386,7 +391,7 @@
     <p id="viewer-help">Representação 3D ilustrativa. Arraste para girar, use dois dedos ou a roda do mouse para ampliar e alterne a iluminação para observar perfis, vidro e acessórios.</p>
   </dialog>
   <script src="api.js"></script>
-  <script src="orcamento.js?v=20261110-apresentacao-3d"></script>
+  <script src="orcamento.js?v=20261217-previa-final"></script>
   <script src="visualizador.js?v=20261110-apresentacao-3d"></script>
 </body>
 </html>
