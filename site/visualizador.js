@@ -24,6 +24,7 @@
   function setZoom(value) { zoom = Math.max(1, Math.min(3, value)); paint(); }
   function manualRotation() {
     if (!model) return;
+    rotationY = Math.max(-70, Math.min(70, rotationY));
     model.style.animation = "none";
     paused = true;
     motion.textContent = "Retomar rotação";
@@ -54,6 +55,17 @@
     opener = button;
     model = originalModel.cloneNode(true);
     model.classList.add("viewer-model");
+    const profiles = model.querySelectorAll(
+      ".configured-door, .configured-door-leaf, .architectural-model .model-panels, .window-model .model-panel"
+    );
+    for (const profile of profiles) {
+      profile.classList.add("profile-volume");
+      for (const edge of ["left", "right", "top", "bottom"]) {
+        const side = document.createElement("span");
+        side.className = "profile-side side-" + edge;
+        profile.append(side);
+      }
+    }
     model.removeAttribute("aria-hidden");
     scene.replaceChildren(model);
     viewport.style.setProperty("--viewer-backdrop", backdrop ? `url("${backdrop.src}")` : "none");

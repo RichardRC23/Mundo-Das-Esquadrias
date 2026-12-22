@@ -156,7 +156,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const counts = { janela: /fixa|maxim/i.test(item.modelo) ? 1 : /basculante/i.test(item.modelo) ? 3 : /guilhotina/i.test(item.modelo) ? 2 : 4,
       box: /camarão/i.test(item.modelo) ? 4 : /F1\b/i.test(item.modelo) ? 1 : /F3\b/i.test(item.modelo) ? 3 : /abrir|open/i.test(item.modelo) ? 1 : /banheira/i.test(item.modelo) ? 3 : 2, fachada: 8, guarda_corpo: 3,
       fechamento: /divisória/i.test(item.modelo) ? 3 : 5, espelho: 1, cobertura: 3, manutencao: 1, outro: 4 };
-    const count = counts[item.categoria] || 2;
+    const count = item.categoria === "janela" && /correr/i.test(item.modelo) && Number(item.numero_folhas)
+      ? Math.min(8, Math.max(1, Number(item.numero_folhas))) : counts[item.categoria] || 2;
     const panes = Array.from({ length: count }, (_, index) => `<span class="model-panel" style="--panel:${index}"><i></i></span>`).join("");
     const style = `--frame:${frame};--frame-shadow:${frameShadow};--glass:${glass};--glass-shadow:${glassShadow};--glass-edge:${thickness}px;--model-ratio:${ratio};--panels:${count}`;
     const variant = modelVariant(item.modelo);
@@ -177,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const details = [
       item.modelo, item.linha_aluminio, item.cor,
       item.tipo_caixa,
-      item.categoria === "porta" && item.numero_folhas && item.numero_folhas !== "A definir" ? `${item.numero_folhas} folhas` : "",
+      ["porta", "janela"].includes(item.categoria) && item.numero_folhas && item.numero_folhas !== "A definir" ? `${item.numero_folhas} folhas` : "",
       item.composicao_vidro, item.tipo_vidro, item.espessura_vidro,
       item.categoria === "porta" && item.trilhos && item.trilhos !== "A definir" ? item.trilhos : "",
       item.categoria === "porta" && item.puxador && !/sem|definir/i.test(item.puxador) ? `Puxador ${item.puxador}` : "",
@@ -199,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="quote-visual-stage configured-stage">
         <img class="realistic-backdrop" src="${realisticImages[item.categoria]}" alt="" loading="lazy" decoding="async">
         <div class="configured-model-layer">${configured}</div>
-        <button type="button" class="visual-open" aria-label="Ampliar ${escapeHtml(categoryNames[item.categoria])} · ${escapeHtml(item.modelo)}" aria-haspopup="dialog">⤢ Ampliar</button>
+        <button type="button" class="visual-open" aria-label="Ver em 3D · ${escapeHtml(categoryNames[item.categoria])} · ${escapeHtml(item.modelo)}" aria-haspopup="dialog">⤢ Ver em 3D</button>
       </div>
       <figcaption><strong>${escapeHtml(categoryNames[item.categoria])} · Visualização animada</strong><span>${escapeHtml(caption)}</span><small>Representação 3D ilustrativa conforme as opções selecionadas</small></figcaption>
     </figure>`;
@@ -252,6 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateDoorFields() {
     document.getElementById("door-specs").hidden = selected?.categoria !== "porta";
+    document.getElementById("window-leaves-field").hidden = selected?.categoria !== "janela";
   }
 
   function renderAccessoryOptions() {
@@ -294,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tipo_vidro: hasGlass ? value("item-vidro") : "",
       composicao_vidro: hasGlass ? value("item-composicao-vidro") : "",
       espessura_vidro: hasGlass ? value("item-espessura") : "",
-      numero_folhas: isDoor ? value("item-numero-folhas") : "",
+      numero_folhas: isDoor ? value("item-numero-folhas") : selected.categoria === "janela" ? value("item-numero-folhas-janela") : "",
       configuracao_folhas: isDoor ? value("item-configuracao-folhas") : "",
       sentido_abertura: isDoor ? value("item-sentido-abertura") : "",
       trilhos: isDoor ? value("item-trilhos") : "",
@@ -494,6 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("item-ambiente").value = "";
     document.getElementById("item-detalhes").value = "";
     document.querySelectorAll("#door-specs select").forEach((select) => { select.value = "A definir"; });
+    document.getElementById("item-numero-folhas-janela").value = "A definir";
     document.querySelectorAll('input[name="acessorios"]').forEach((input) => { input.checked = false; });
     document.getElementById("accessory-options").replaceChildren();
     updateDoorFields();
