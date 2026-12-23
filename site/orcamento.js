@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const items = [];
   const catalog = new Map();
   let priceAdjustments = {};
+  let priceConfigurations = [];
   let priceReference = null;
   let step = 1;
   let reviewRequest = 0;
@@ -369,7 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${doorSpecifications(item).length ? `<small>${escapeHtml(doorSpecifications(item).join(" · "))}</small>` : ""}
         ${boxSpecifications(item).length ? `<small>${escapeHtml(boxSpecifications(item).join(" · "))}</small>` : ""}
         ${accessorySpecifications(item).length ? `<small><strong>Acessórios:</strong> ${escapeHtml(accessorySpecifications(item).join(" · "))}</small>` : ""}
-        ${price ? `<small class="item-price">Referência inicial por m²: ${money(price.produto_unitario_centavos * item.quantidade)}</small>` : ""}</p>
+        ${price ? `<small class="item-price">Referência inicial do produto (sem instalação): ${money(price.produto_unitario_centavos * item.quantidade)}</small>` : ""}</p>
         <button type="button" data-remove="${index}" aria-label="Remover ${escapeHtml(categoryNames[item.categoria])}">Remover</button>
       </div>`;
     }).join("");
@@ -450,6 +451,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const rule = catalog.get(`${item.categoria}\u0000${item.modelo}`);
     if (!rule) return null;
     const area = Math.round((item.largura_cm * item.altura_cm / 10000) * 1000) / 1000;
+    // O catálogo publica as mesmas regras especiais usadas na revisão do servidor.
+    const configuration = priceConfigurations.find((config) =>
+      ["categoria", "modelo", "linha_aluminio", "numero_folhas", "composicao_vidro", "tipo_vidro"]
+        .every((field) => item[field] === config[field]));
+    if (configuration) {
+      const product = Math.max(Math.round(area * configuration.preco_m2_centavos), configuration.preco_minimo_centavos);
+      const installationUnit = installation ? configuration.instalacao_centavos : 0;
+      return {
+        area_m2: area,
+        produto_base_centavos: product,
+        produto_unitario_centavos: product,
+        instalacao_unitaria_centavos: installationUnit,
+        subtotal_centavos: (product + installationUnit) * item.quantidade,
+      };
+    }
     const rawColorPrice = rule.precos_cores?.[item.cor];
     const rawGlassPrice = rule.precos_vidros?.[item.tipo_vidro];
     const linePrice = ["porta", "janela"].includes(item.categoria) ? rule.precos_linhas?.[item.linha_aluminio] : null;
@@ -775,9 +791,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadCatalog() {
     try {
-      const { precos, ajustes, referencia } = await ContaAPI.request("/api/catalogo/precos");
+      const { precos, ajustes, referencia, configuracoes } = await ContaAPI.request("/api/catalogo/precos");
       precos.forEach((price) => catalog.set(`${price.categoria}\u0000${price.modelo}`, price));
       priceAdjustments = ajustes || {};
+      priceConfigurations = Array.isArray(configuracoes) ? configuracoes : [];
       priceReference = referencia || null;
       if (items.length) renderItems();
     } catch { /* A quote can still be requested without an automatic estimate. */ }
